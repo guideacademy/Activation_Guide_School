@@ -316,13 +316,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <span class="pf1-wait">Most cards are ready within about 30 minutes. Some issuers need extra checks, which can take longer.</span>
     </form>
 
-    <iframe name="ca-target" id="ca-target" title="Submission result"
-            style="position:absolute;width:0;height:0;border:0;"></iframe>
-
-    <div class="pf1-success" id="ca-success" role="alert">
-      <h3>Details received</h3>
-      <p>We've got your submission and will confirm by email.</p>
-      <p>If you don't hear back, check your spam folder before resubmitting.</p>
+<div id="ca-result" style="display:none;margin-top:16px;">
+      <iframe name="ca-target" id="ca-target" title="Submission result"
+              style="width:100%;height:150px;border:0;display:block;"></iframe>
     </div>
 
   </div>
@@ -389,9 +385,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var form = document.getElementById('card-activate');
   var status = document.getElementById('ca-status');
   var btn = document.getElementById('ca-submit');
-  var success = document.getElementById('ca-success');
-  var done = false;
-  var timer = null;
+  var frame = document.getElementById('ca-target');
+  var wrap = document.getElementById('ca-result');
+  var sent = false;
 
   window.__fmtCard = function (el) {
     var v = el.value.replace(/\D/g, '').slice(0, 16);
@@ -408,45 +404,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     el.value = p.length > 2 ? p[0] + '.' + p.slice(1).join('') : v;
   };
 
-  window.addEventListener('message', function (ev) {
-    if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(ev.origin)) return;
-    var d = ev.data || {};
-    if (d.ca === 'ok') {
-      done = true;
-      clearTimeout(timer);
-      form.style.display = 'none';
-      success.style.display = 'block';
-      window.scrollTo({ top: success.getBoundingClientRect().top + window.pageYOffset - 120, behavior: 'smooth' });
-      if (window.dataLayer) window.dataLayer.push({ event: 'card_activation_submitted' });
-    } else if (d.ca === 'err') {
-      done = true;
-      clearTimeout(timer);
-      status.className = 'error';
-      status.textContent = d.msg || 'Submission failed. Your details are still in the form.';
-      btn.disabled = false;
-    }
-  });
-
   form.addEventListener('submit', function () {
     if (form.action.indexOf('PASTE_YOUR') > -1) {
       status.className = 'error';
-      status.textContent = 'No endpoint set — paste your Apps Script /exec URL into the form action.';
+      status.textContent = 'No endpoint set.';
       return false;
     }
-    done = false;
+    sent = true;
+        wrap.style.display = 'block';
     btn.disabled = true;
     status.className = '';
     status.textContent = 'Sending your details…';
-    clearTimeout(timer);
-    timer = setTimeout(function () {
-      if (done) return;
-      status.className = 'error';
-      status.textContent = 'No response. Your details are still in the form — try again.';
-      btn.disabled = false;
-    }, 20000);
+  });
+
+  frame.addEventListener('load', function () {
+    if (!sent) return;
+    sent = false;
+    wrap.style.display = 'block';
+    btn.disabled = false;
+    status.textContent = 'Result below. Your details stay in the form if you need to retry.';
   });
 })();
 </script>
-
-</body>
-</html>
